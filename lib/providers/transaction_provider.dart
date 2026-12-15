@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../database/database_helper.dart';
 
 const expenseCategories = ['Makanan', 'Transportasi', 'Kuliah', 'Lainnya'];
@@ -16,16 +17,14 @@ class TransactionProvider extends ChangeNotifier {
       .where((t) => t.isIncome == income)
       .fold(0, (sum, t) => sum + t.amount);
 
-  int get balance =>
-      total(items, income: true) - total(items, income: false);
+  int get balance => total(items, income: true) - total(items, income: false);
 
   List<Trx> byMonth(DateTime m) => items
       .where((t) => t.date.year == m.year && t.date.month == m.month)
       .toList();
 
-  int spent(String category, DateTime m) => total(
-      byMonth(m).where((t) => t.category == category),
-      income: false);
+  int spent(String category, DateTime m) =>
+      total(byMonth(m).where((t) => t.category == category), income: false);
 
   Future<void> load() async {
     items = await _db.getAll();
