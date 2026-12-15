@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../main.dart';
 import '../providers/transaction_provider.dart';
 import '../utils/currency_formatter.dart';
+import '../widgets/monthly_chart.dart';
 import '../widgets/summary_card.dart';
 
 class ReportScreen extends StatefulWidget {
@@ -49,6 +50,8 @@ class _ReportState extends State<ReportScreen> {
         ]),
         const SizedBox(height: 12),
         Text('Selisih: ${rupiah(income - expense)}'),
+        const SizedBox(height: 24),
+        MonthlyChart(end: month),
         const SizedBox(height: 24),
         for (final c in expenseCategories)
           _row(c, p.spent(c, month), p.budgetOf(c), expense),

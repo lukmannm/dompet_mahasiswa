@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../providers/transaction_provider.dart';
 import '../widgets/balance_card.dart';
+import '../widgets/budget_card.dart';
+import '../widgets/exchange_rate_card.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/transaction_item.dart';
+import 'plan_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -33,6 +36,16 @@ class DashboardScreen extends StatelessWidget {
                   amount: p.total(month, income: false),
                   icon: Icons.north_east)),
         ]),
+        const BudgetCard(),
+        const SizedBox(height: 16),
+        ExchangeRateCard(balance: p.balance),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const PlanScreen())),
+          icon: const Icon(Icons.auto_awesome),
+          label: const Text('Buat rencana anggaran AI'),
+        ),
         const SizedBox(height: 24),
         Text('Transaksi terbaru',
             style: Theme.of(context).textTheme.titleMedium),
