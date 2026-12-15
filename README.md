@@ -140,3 +140,10 @@ Purpose: AI-powered budget planning.
 
 ### Supported Platforms
 Android
+
+## Contributors
+
+- [Lukman Nur Hakim](https://github.com/lukmannm) (@lukmannm)
+- [Ninis Indah Trisia](https://github.com/trisiaa) (@trisiaa)
+- [Bintang Hanifatul Manunggal](https://github.com/bintanghan07) (@bintanghan07)
+- [Permadi Pratama](https://github.com/YoiMiya04mei) (@YoiMiya04mei)
