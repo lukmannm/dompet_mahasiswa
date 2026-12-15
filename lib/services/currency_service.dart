@@ -1,5 +1,6 @@
 // Exchange rate source: Frankfurter (https://frankfurter.dev)
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class ExchangeRate {
@@ -14,8 +15,7 @@ DateTime? _lastUpdated;
 
 Future<(double, String)> _fetchRate(String currency) async {
   final response = await http
-      .get(Uri.parse(
-          'https://api.frankfurter.dev/v2/rate/$currency/idr'))
+      .get(Uri.parse('https://api.frankfurter.dev/v2/rate/$currency/idr'))
       .timeout(const Duration(seconds: 10));
 
   if (response.statusCode != 200) {
@@ -39,10 +39,7 @@ Future<ExchangeRate> fetchExchangeRate({bool forceRefresh = false}) async {
   }
 
   try {
-    final results = await Future.wait([
-      _fetchRate('usd'),
-      _fetchRate('jpy'),
-    ]);
+    final results = await Future.wait([_fetchRate('usd'), _fetchRate('jpy')]);
 
     _lastUpdated = DateTime.now();
 

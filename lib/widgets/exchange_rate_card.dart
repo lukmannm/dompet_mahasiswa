@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../main.dart';
 import '../services/currency_service.dart';
 import '../utils/currency_formatter.dart';
+import 'balance_card.dart';
 
 class ExchangeRateCard extends StatefulWidget {
   final int balance;
@@ -44,56 +47,147 @@ class _ExchangeRateCardState extends State<ExchangeRateCard> {
   @override
   Widget build(BuildContext context) {
     final rate = exchangeRate;
-    final small = Theme.of(context).textTheme.bodySmall;
+    final fg = Theme.of(context).colorScheme.onSurface;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).dividerColor),
-        borderRadius: BorderRadius.circular(16),
+        color: fg.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: fg.withValues(alpha: 0.08)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  rate == null
-                      ? 'Kurs mata uang'
-                      : 'USD ${rupiah(rate.usd.round())}  |  JPY Rp${formatNumber(rate.jpy)}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Text(
+                'Estimasi nilai saldo',
+                style: TextStyle(
+                  color: fg.withValues(alpha: 0.6),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
                 ),
-                if (rate != null) ...[
-                  Text(
-                    'Saldo sekitar USD ${formatNumber(widget.balance / rate.usd)} / JPY ${(widget.balance / rate.jpy).round()}',
-                    style: small,
+              ),
+              const Spacer(),
+              if (rate != null)
+                Text(
+                  rate.date,
+                  style: TextStyle(
+                    color: fg.withValues(alpha: 0.45),
+                    fontSize: 11,
                   ),
-                  Text(
-                    'Kurs referensi: frankfurter.dev (${rate.date})',
-                    style: small,
-                  ),
-                ],
-                if (error != null)
-                  Text(
-                    error!,
-                    style: small?.copyWith(color: Colors.redAccent),
-                  )
-                else if (rate == null)
-                  Text('Memuat...', style: small),
+                ),
+              const SizedBox(width: 4),
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  tooltip: 'Perbarui kurs',
+                  onPressed: loading ? null : () => load(forceRefresh: true),
+                  icon: loading
+                      ? SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: fg,
+                          ),
+                        )
+                      : Icon(
+                          Icons.refresh,
+                          size: 16,
+                          color: fg.withValues(alpha: 0.7),
+                        ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (error != null)
+            Text(
+              error!,
+              style: const TextStyle(color: expenseColor, fontSize: 12),
+            )
+          else if (rate == null)
+            Text(
+              'Memuat kurs...',
+              style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 13),
+            )
+          else
+            Row(
+              children: [
+                _currencyItem(
+                  code: 'USD',
+                  converted: '\$${formatNumber(widget.balance / rate.usd)}',
+                  rateText: '1 USD = ${rupiah(rate.usd.round())}',
+                  fg: fg,
+                ),
+                Container(
+                  height: 36,
+                  width: 1,
+                  color: fg.withValues(alpha: 0.1),
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                _currencyItem(
+                  code: 'JPY',
+                  converted: '¥${(widget.balance / rate.jpy).round()}',
+                  rateText: '1 JPY = Rp${formatNumber(rate.jpy)}',
+                  fg: fg,
+                ),
               ],
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _currencyItem({
+    required String code,
+    required String converted,
+    required String rateText,
+    required Color fg,
+  }) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: lime,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  code,
+                  style: const TextStyle(
+                    color: ink,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  child: Text(
+                    converted,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: loading ? null : () => load(forceRefresh: true),
-            icon: loading
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.refresh, size: 20),
+          const SizedBox(height: 4),
+          Text(
+            rateText,
+            style: TextStyle(color: fg.withValues(alpha: 0.55), fontSize: 11),
           ),
         ],
       ),

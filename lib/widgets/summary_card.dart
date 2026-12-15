@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../utils/currency_formatter.dart';
 
 class SummaryCard extends StatelessWidget {
   final String label;
   final int amount;
   final IconData icon;
-  const SummaryCard(
-      {super.key, required this.label, required this.amount, required this.icon});
+  const SummaryCard({
+    super.key,
+    required this.label,
+    required this.amount,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +28,10 @@ class SummaryCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(label),
           FittedBox(
-            child: Text(rupiah(amount),
-                style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.bold)),
+            child: Text(
+              rupiah(amount),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),

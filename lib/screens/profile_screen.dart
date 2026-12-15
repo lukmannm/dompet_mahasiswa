@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
+import '../main.dart';
 import '../providers/transaction_provider.dart';
 import '../utils/currency_formatter.dart';
 
@@ -9,28 +10,66 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> editBudget(BuildContext context, String category) async {
     final p = context.read<TransactionProvider>();
-    var input = p.budgetOf(category).toString();
+    final bg = Theme.of(context).colorScheme.surface;
+    final fg = Theme.of(context).colorScheme.onSurface;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    var input = formatThousands(p.budgetOf(category));
     final result = await showDialog<int>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Anggaran $category'),
+        backgroundColor: bg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: fg.withValues(alpha: 0.16)),
+        ),
+        title: Text(
+          'Anggaran $category',
+          style: TextStyle(
+            color: fg,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         content: TextFormField(
           initialValue: input,
           onChanged: (v) => input = v,
+          style: TextStyle(color: fg, fontWeight: FontWeight.w600),
           keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(12),
-          ],
-          decoration: const InputDecoration(
-              prefixText: 'Rp ', helperText: 'Isi 0 untuk tanpa batas'),
+          inputFormatters: [ThousandsSeparatorInputFormatter()],
+          decoration: InputDecoration(
+            prefixText: 'Rp ',
+            prefixStyle: TextStyle(color: fg, fontWeight: FontWeight.w600),
+            hintText: '0',
+            hintStyle: TextStyle(color: fg.withValues(alpha: 0.3)),
+            helperText: 'Kosongkan atau isi 0 untuk tanpa batas',
+            helperStyle: TextStyle(color: fg.withValues(alpha: 0.6)),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: fg.withValues(alpha: 0.2)),
+            ),
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: lime, width: 2),
+            ),
+          ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(c), child: const Text('Batal')),
+            onPressed: () => Navigator.pop(c),
+            child: Text(
+              'Batal',
+              style: TextStyle(color: fg.withValues(alpha: 0.7)),
+            ),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(c, int.tryParse(input) ?? 0),
-              child: const Text('Simpan')),
+            onPressed: () => Navigator.pop(c, parseCurrency(input)),
+            child: Text(
+              'Simpan',
+              style: TextStyle(
+                color: isDark ? lime : ink,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -40,27 +79,85 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<TransactionProvider>();
+    final bg = Theme.of(context).colorScheme.surface;
+    final fg = Theme.of(context).colorScheme.onSurface;
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 90),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
       children: [
-        Text('Profil', style: Theme.of(context).textTheme.headlineSmall),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Mode gelap'),
-          value: p.isDark,
-          onChanged: (v) => p.setSetting('dark', v ? 1 : 0),
+        Text(
+          'Profil',
+          style: TextStyle(
+            color: fg,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        const Divider(),
-        Text('Anggaran bulanan',
-            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 24),
+        Text(
+          'Anggaran bulanan',
+          style: TextStyle(
+            color: fg,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 12),
         for (final c in expenseCategories)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(c),
-            subtitle: Text(
-                p.budgetOf(c) > 0 ? rupiah(p.budgetOf(c)) : 'Belum diatur'),
-            trailing: const Icon(Icons.edit_outlined),
-            onTap: () => editBudget(context, c),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Material(
+              color: bg,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: fg.withValues(alpha: 0.16)),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => editBudget(context, c),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              c,
+                              style: TextStyle(
+                                color: fg,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              p.budgetOf(c) > 0
+                                  ? rupiah(p.budgetOf(c))
+                                  : 'Belum diatur',
+                              style: TextStyle(
+                                color: fg.withValues(alpha: 0.65),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 18,
+                        color: fg.withValues(alpha: 0.7),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
       ],
     );

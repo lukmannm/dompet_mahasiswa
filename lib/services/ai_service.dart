@@ -1,9 +1,12 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 const _key = String.fromEnvironment('GEMINI_API_KEY');
-const _model = String.fromEnvironment('GEMINI_MODEL',
-    defaultValue: 'gemini-3.5-flash-lite');
+const _model = String.fromEnvironment(
+  'GEMINI_MODEL',
+  defaultValue: 'gemini-3.5-flash-lite',
+);
 
 const _prompt = '''
 Kamu perencana anggaran untuk mahasiswa Indonesia.
@@ -15,7 +18,9 @@ Dilarang menyarankan pinjaman/pinjol, judi, investasi, melewatkan makan, atau po
 ''';
 
 Future<({Map<String, int> persen, String tips})> buatRencana(
-    int sisa, int hari) async {
+  int sisa,
+  int hari,
+) async {
   if (_key.isEmpty) throw 'API key belum diisi (--dart-define).';
 
   final http.Response res;
@@ -23,17 +28,22 @@ Future<({Map<String, int> persen, String tips})> buatRencana(
     res = await http
         .post(
           Uri.parse(
-              'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent'),
+            'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent',
+          ),
           headers: {'Content-Type': 'application/json', 'x-goog-api-key': _key},
           body: jsonEncode({
             'systemInstruction': {
-              'parts': [{'text': _prompt}]
+              'parts': [
+                {'text': _prompt},
+              ],
             },
             'contents': [
               {
                 'role': 'user',
-                'parts': [{'text': 'Sisa dana Rp$sisa untuk $hari hari.'}]
-              }
+                'parts': [
+                  {'text': 'Sisa dana Rp$sisa untuk $hari hari.'},
+                ],
+              },
             ],
             'generationConfig': {'responseMimeType': 'application/json'},
           }),
@@ -48,10 +58,11 @@ Future<({Map<String, int> persen, String tips})> buatRencana(
   try {
     final body = jsonDecode(utf8.decode(res.bodyBytes));
     final data = jsonDecode(
-        body['candidates'][0]['content']['parts'][0]['text'] as String);
+      body['candidates'][0]['content']['parts'][0]['text'] as String,
+    );
     final persen = {
       for (final k in ['makan', 'kuliah', 'transport', 'tabungan'])
-        k: (data[k] as num).round()
+        k: (data[k] as num).round(),
     };
     // Guardrail: tolak hasil yang tidak masuk akal
     if (persen.values.any((v) => v < 0) ||
